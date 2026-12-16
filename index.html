@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="uk"><meta charset="UTF-8"><title>B2B Contract Generator</title>
+<body style="font-family:sans-serif;max-width:850px;margin:20px auto;padding:15px">
+<div id="ui" style="background:#f4f3ef;padding:15px;border-radius:10px;margin-bottom:20px">
+  <input id="c" placeholder="Замовник (ТОВ)" oninput="u()"> <input id="e" placeholder="ЄДРПОУ" oninput="u()">
+  <input id="s" type="number" value="12000" oninput="u()"> <select id="v" onchange="u()"><option>USD</option><option>GBP</option></select>
+  <button onclick="window.print()">🖨️ PDF</button> <button onclick="cp()">🔗 Лінк банку</button>
+</div>
+<table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:13px">
+  <tr><th>MASTER R&D AGREEMENT</th><th>ДОГОВІР НА R&D ПОСЛУГИ</th></tr>
+  <tr><td>Client: <b id="c1"></b> (ID: <span id="e1"></span>)<br>Contractor: <b>A2E TECH LIMITED (UK)</b></td>
+      <td>Замовник: <b id="c2"></b> (ЄДРПОУ: <span id="e2"></span>)<br>Виконавець: <b>A2E TECH LIMITED (UK)</b></td></tr>
+  <tr><td>Total: <b id="t1"></b> (30% / 40% / 30% Milestones)<br>Scope: Civilian R&D, IP transfers on payment.</td>
+      <td>Сума: <b id="t2"></b> (Етапи: 30% / 40% / 30%)<br>Предмет: Цивільне R&D, IP переходить після оплати.</td></tr>
+</table>
+<script>
+const p=new URLSearchParams(location.search);['c','e','s','v'].forEach(k=>{if(p.get(k))document.getElementById(k).value=p.get(k)});
+function u(){const c=document.getElementById('c').value||'[Client]',e=document.getElementById('e').value||'[Code]',s=+document.getElementById('s').value,v=document.getElementById('v').value;c1.textContent=c2.textContent=c;e1.textContent=e2.textContent=e;t1.textContent=t2.textContent=`${s} ${v} (${s*.3} / ${s*.4} / ${s*.3})`;}
+function cp(){const q=new URLSearchParams({c:c.value,e:e.value,s:s.value,v:v.value});navigator.clipboard.writeText(location.origin+location.pathname+'?'+q);alert('Посилання скопійовано!');}
+u();
+</script>
+<style>@media print{#ui{display:none}}</style>
+</body></html>
