@@ -1,75 +1,39 @@
-<!DOCTYPE html><html lang="uk"><meta charset="UTF-8"><title>B2B Contract Generator</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:900px;margin:20px auto;padding:15px;color:#18201B}
-#ui{background:#F4F3EF;padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#ui input,#ui select{padding:8px 12px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px}
-#ui button{background:#435B3B;color:#fff;border:0;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
-#ui button.sec{background:#1F3124}
-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.45}
-th,td{border:1px solid #9CA3AF;padding:8px 10px;vertical-align:top;width:50%}
-th{background:#F4F3EF;text-align:left}
-@media print{#ui{display:none}body{margin:0;padding:0}}
-</style>
-<body>
-<div id="ui">
-  <input id="c" placeholder="Назва ТОВ / Client" oninput="u()">
-  <input id="e" placeholder="ЄДРПОУ / Reg ID" oninput="u()">
-  <input id="d" placeholder="ПІБ Директора / Director" oninput="u()">
-  <input id="s" type="number" value="12000" style="width:110px" oninput="u()">
-  <select id="v" onchange="u()"><option>USD</option><option>GBP</option></select>
-  <button onclick="window.print()">🖨️ PDF / Друк</button>
-  <button class="sec" onclick="cp()">🔗 Лінк банку</button>
-</div>
-<table>
-  <tr><th>MASTER R&amp;D SERVICES AGREEMENT (MILESTONE-BASED)</th><th>ДОГОВІР ПРО НАДАННЯ R&amp;D-ПОСЛУГ (MILESTONE-ОСНОВА)</th></tr>
+<table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.4">
   <tr>
-    <td><b>1. PARTIES</b><br><b>Client:</b> <span id="c1"></span> (Reg. ID: <span id="e1"></span>), represented by <span id="d1"></span>, acting under the Charter.<br><b>Contractor:</b> <b>A2E TECH LIMITED</b> (Company No. SC751334, Scotland, UK), represented by Director Igor Horoschak.</td>
-    <td><b>1. СТОРОНИ</b><br><b>Замовник:</b> <span id="c2"></span> (ЄДРПОУ: <span id="e2"></span>), в особі <span id="d2"></span>, що діє на підставі Статуту.<br><b>Виконавець:</b> <b>A2E TECH LIMITED</b> (Реєстр. № SC751334, Шотландія, Велика Британія), в особі Директора Ігоря Горощака.</td>
+    <th style="width:50%;background:#F4F3EF">FOREIGN ECONOMIC R&amp;D SERVICES AGREEMENT (MILESTONE-BASED)</th>
+    <th style="width:50%;background:#F4F3EF">ЗОВНІШНЬОЕКОНОМІЧНИЙ ДОГОВІР ПРО НАДАННЯ R&amp;D-ПОСЛУГ (MILESTONE-ОСНОВА)</th>
   </tr>
   <tr>
-    <td><b>2. SUBJECT &amp; SCOPE</b><br>2.1. The Contractor agrees to perform civilian hardware/firmware architecture, prototyping, and bench-testing R&amp;D services ("Services") and deliver results ("Deliverables") in fixed Milestones over 80 calendar days.</td>
-    <td><b>2. ПРЕДМЕТ ДОГОВОРУ</b><br>2.1. Виконавець зобов’язується виконати цивільні інженерні R&amp;D-послуги з розробки архітектури, схемотехніки, прошивки (firmware) та стендового тестування («Послуги») і передати результати («Результати робіт») поетапно протягом 80 календарних днів.</td>
+    <td><b>1. PARTIES</b><br><b>Client:</b> <span id="c1"></span> (Reg. ID / EDRPOU: <span id="e1"></span>), registered under the laws of Ukraine, represented by <span id="d1"></span>, acting under the Charter.<br><b>Contractor:</b> <b>A2E TECH LIMITED</b> (Company No. SC751334, Scotland, United Kingdom), represented by Director Igor Horoschak, acting under the Articles of Association.</td>
+    <td><b>1. СТОРОНИ</b><br><b>Замовник:</b> <span id="c2"></span> (ЄДРПОУ: <span id="e2"></span>), зареєстроване за законодавством України, в особі <span id="d2"></span>, що діє на підставі Статуту.<br><b>Виконавець:</b> <b>A2E TECH LIMITED</b> (Реєстр. № SC751334, Шотландія, Велика Британія), в особі Директора Ігоря Горощака, що діє на підставі Статуту.</td>
   </tr>
   <tr>
-    <td><b>3. INDEPENDENT B2B STATUS</b><br>3.1. The Contractor acts strictly as an independent B2B entity (Outside IR35). Services are performed using the Contractor's own laboratory equipment in the UK unless target hardware samples are supplied by the Client.</td>
-    <td><b>3. НЕЗАЛЕЖНИЙ СТАТУС B2B</b><br>3.1. Виконавець діє виключно як незалежна юридична особа (B2B-відносини, без ознак трудового найму). Роботи виконуються на власному лабораторному обладнанні Виконавця у Великій Британії.</td>
+    <td><b>2. SUBJECT OF THE AGREEMENT</b><br>2.1. The Contractor undertakes to perform civilian engineering R&amp;D services: hardware/firmware architecture, schematics, prototyping, and bench-testing ("Services") and deliver results ("Deliverables") according to Specifications / Invoices over 80 calendar days, while the Client undertakes to accept and pay for them.<br>2.2. Each Milestone is detailed in an Invoice / Specification, which forms an integral part of this Agreement.</td>
+    <td><b>2. ПРЕДМЕТ ДОГОВОРУ</b><br>2.1. Виконавець зобов’язується виконати цивільні інженерні R&amp;D-послуги: розробку архітектури, схемотехніки, прошивки (firmware), прототипування та стендове тестування («Послуги») і передати результати («Результати робіт») згідно зі Специфікаціями / Інвойсами протягом 80 календарних днів, а Замовник — прийняти та оплатити їх.<br>2.2. Кожен етап деталізується в Інвойсі / Специфікації, що є невід’ємною частиною Договору.</td>
   </tr>
   <tr>
-    <td><b>4. VALUE, MILESTONES &amp; PAYMENT</b><br>4.1. Total Contract Value: <b id="t1"></b> (Outside scope of UK VAT — B2B export of services).<br>4.2. Payment Schedule: <b>Milestone 1 (30%)</b> upfront deposit upon signing (Architecture Lock); <b>Milestone 2 (40%)</b> upon test-bench prototype demo (Day 50); <b>Milestone 3 (30%)</b> upon final MVP &amp; IP handover (Day 80).<br>4.3. Acceptance: Client signs the Acceptance Act / Invoice within 5 business days or provides reasoned written objections.</td>
-    <td><b>4. ВАРТІСТЬ, ЕТАПИ ТА ОПЛАТА</b><br>4.1. Загальна вартість Договору: <b id="t2"></b> (без ПДВ UK — експорт B2B-послуг за межі Великої Британії).<br>4.2. Графік оплати: <b>Етап 1 (30%)</b> аванс після підписання (фіксація архітектури); <b>Етап 2 (40%)</b> після демонстрації стендового прототипу (День 50); <b>Етап 3 (30%)</b> після передачі фінального MVP та IP (День 80).<br>4.3. Приймання: Замовник підписує Акт / Інвойс протягом 5 робочих днів або надає обґрунтовані письмові зауваження.</td>
+    <td><b>3. VALUE, MILESTONES &amp; SETTLEMENTS</b><br>3.1. Total Contract Value: <b id="t1"></b> (Outside scope of UK VAT — B2B export of services outside the UK). Once prepayment is received, the Milestone price cannot be increased.<br>3.2. Payment Schedule: <b>Milestone 1 (30%)</b> upfront deposit upon signing (Architecture &amp; BOM Lock, Day 20); <b>Milestone 2 (40%)</b> upon bench-tested prototype demo (Day 50); <b>Milestone 3 (30%)</b> upon final MVP, source code &amp; IP handover (Day 80).<br>3.3. Independent B2B Status: Contractor acts strictly as an independent entity (Outside IR35) using its own UK laboratory equipment.</td>
+    <td><b>3. ЦІНА, ЕТАПИ ТА ПОРЯДОК РОЗРАХУНКІВ</b><br>3.1. Загальна вартість Договору: <b id="t2"></b> (без ПДВ UK — експорт B2B-послуг за межі Великої Британії). Після надходження передоплати ціна Етапу не може змінюватися в бік збільшення.<br>3.2. Графік оплати: <b>Етап 1 (30%)</b> аванс після підписання (фіксація архітектури та BOM, День 20); <b>Етап 2 (40%)</b> після демонстрації стендового прототипу (День 50); <b>Етап 3 (30%)</b> після передачі фінального MVP, коду та IP (День 80).<br>3.3. Незалежний статус B2B: Виконавець діє як незалежна юридична особа (Outside IR35) на власній лабораторній базі у Великій Британії.</td>
   </tr>
   <tr>
-    <td><b>5. INTELLECTUAL PROPERTY (IP)</b><br>5.1. Exclusive IP rights to custom Deliverables created hereunder transfer to the Client upon full payment for the respective Milestone.<br>5.2. Contractor retains all rights to pre-existing Background IP, modular libraries, and general know-how, granting Client a perpetual, royalty-free license to use them within the Deliverables.</td>
-    <td><b>5. ПРАВА ІНТЕЛЕКТУАЛЬНОЇ ВЛАСНОСТІ (IP)</b><br>5.1. Виключні майнові права на унікальні Результати робіт переходять до Замовника з моменту повної оплати відповідного Етапу.<br>5.2. Виконавець зберігає права на попередні напрацювання (Background IP) та модульні бібліотеки, надаючи Замовнику безстрокову безоплатну ліцензію на їх використання у складі Результатів робіт.</td>
+    <td><b>4. WARRANTY &amp; LIABILITY</b><br>4.1. In case of defects in Deliverables, the Contractor shall rectify them at its own expense within <b>20 (twenty) calendar days</b> from the Client's written notice.<br>4.2. Contractor provides a <b>12-month warranty</b> on developed firmware/schematics subject to proper operating conditions.<br>4.3. Neither Party is liable for the other Party's tax or fiscal obligations in its respective jurisdiction.</td>
+    <td><b>4. ГАРАНТІЯ ТА ВІДПОВІДАЛЬНІСТЬ</b><br>4.1. У разі виявлення недоліків у Результатах робіт Виконавець зобов’язаний усунути їх за власний рахунок не пізніше <b>20 (двадцяти) календарних днів</b> з моменту звернення Замовника.<br>4.2. Виконавець надає гарантію на розроблену прошивку/схемотехніку протягом <b>12 (дванадцяти) місяців</b> за умови дотримання правил експлуатації.<br>4.3. Сторони не несуть відповідальності одна за одну перед фіскальними органами та бюджетом своїх країн.</td>
   </tr>
   <tr>
-    <td><b>6. CONFIDENTIALITY &amp; EXPORT CONTROL</b><br>6.1. All technical and commercial data is strictly confidential (NDA survives for 5 years).<br>6.2. Parties confirm Deliverables are commercial/civilian R&amp;D outputs and do not include military-listed goods requiring a UK Strategic Export Licence unless obtained prior to transfer.</td>
-    <td><b>6. КОНФІДЕНЦІЙНІСТЬ ТА ЕКСПОРТНИЙ КОНТРОЛЬ</b><br>6.1. Уся технічна та комерційна інформація є конфіденційною (зобов’язання діє 5 років).<br>6.2. Сторони підтверджують, що Результати робіт є цивільними R&amp;D-розробками та не містять контрольованих товарів військового призначення без попереднього отримання експортної ліцензії UK.</td>
+    <td><b>5. ELECTRONIC DOCUMENT FLOW (EDF) &amp; ACCEPTANCE</b><br>5.1. Parties recognize the full legal validity of this Agreement, Invoices, Specifications, and Acceptance Acts signed via electronic signatures (DocuSign, Vchasno, M.E.Doc, QES) or exchanged as scanned PDF copies via email/messengers.<br>5.2. The Client shall sign the Acceptance Act / Invoice or provide reasoned written objections within <b>5 (five) business days</b> of receipt. If no objection is received within 5 business days, the Milestone is deemed accepted.<br>5.3. The date of the Acceptance Act is the date of the actual business transaction.</td>
+    <td><b>5. ЕЛЕКТРОННИЙ ДОКУМЕНТООБІГ (ЕДО) ТА ПРИЙМАННЯ</b><br>5.1. Сторони визнають повну юридичну силу цього Договору, Інвойсів, Специфікацій та Актів, підписаних електронним підписом (DocuSign, Вчасно, M.E.Doc, КЕП) або надісланих у вигляді скан-копій (PDF) електронною поштою/месенджерами.<br>5.2. Замовник зобов’язаний підписати Акт приймання-передачі / Інвойс або надати мотивовану відмову протягом <b>5 (п’яти) робочих днів</b> з моменту отримання. За відсутності зауважень у цей строк Етап вважається прийнятим.<br>5.3. Дата складання Акту є датою фактичного здійснення господарської операції.</td>
   </tr>
   <tr>
-    <td><b>7. GOVERNING LAW &amp; DISPUTES</b><br>7.1. Governed by the laws of Scotland, United Kingdom. Disputes shall be settled via negotiation or arbitration under LCIA Rules (London).</td>
-    <td><b>7. ЗАСТОСОВНЕ ПРАВО ТА СПОРИ</b><br>7.1. Регулюється правом Шотландії, Велика Британія. Спори вирішуються шляхом переговорів або в арбітражі за регламентом LCIA (Лондон).</td>
+    <td><b>6. INTELLECTUAL PROPERTY (IP)</b><br>6.1. Exclusive IP rights to custom Deliverables created hereunder transfer to the Client automatically upon full payment for the respective Milestone.<br>6.2. Contractor retains ownership of its pre-existing Background IP and modular libraries, granting Client a perpetual, non-exclusive, royalty-free license to use them as part of the Deliverables.</td>
+    <td><b>6. ПРАВА ІНТЕЛЕКТУАЛЬНОЇ ВЛАСНОСТІ (IP)</b><br>6.1. Виключні майнові права інтелектуальної власності на унікальні Результати робіт переходять до Замовника автоматично з моменту повної оплати відповідного Етапу.<br>6.2. Виконавець зберігає права на попередні напрацювання (Background IP) та модульні бібліотеки, надаючи Замовнику безстрокову, невиключну, безоплатну ліцензію на їх використання у складі Результатів робіт.</td>
   </tr>
   <tr>
-    <td><b>8. BANKING &amp; SIGNATURES</b><br><b>Client:</b> <span id="c3"></span> | ID: <span id="e3"></span><br>Address / IBAN: [To be completed by Client]<br><br>_________________________ / <span id="d3"></span> /</td>
-    <td><b>8. РЕКВІЗИТИ ТА ПІДПИСИ СТОРІН</b><br><b>Виконавець:</b> A2E TECH LIMITED (SC751334)<br>Edinburgh, UK | IBAN / SWIFT: [To be completed]<br><br>_________________________ / Igor Horoschak /</td>
+    <td><b>7. CONFIDENTIALITY, FORCE MAJEURE &amp; EXPORT CONTROL</b><br>7.1. All technical/commercial data is strictly confidential (5 years).<br>7.2. Force Majeure (war, natural disasters, blockades) suspends obligations provided written notice is given within 3 days and confirmed by the Chamber of Commerce.<br>7.3. Parties confirm Deliverables are civilian/commercial R&amp;D outputs and do not involve military-listed items requiring a UK Strategic Export Licence unless obtained prior to transfer.</td>
+    <td><b>7. КОНФІДЕНЦІЙНІСТЬ, ФОРС-МАЖОР ТА ЕКСПОРТНИЙ КОНТРОЛЬ</b><br>7.1. Уся технічна та комерційна інформація є конфіденційною (5 років).<br>7.2. Форс-мажор (військові дії, стихійне лихо, блокада) відтерміновує зобов’язання за умови письмового повідомлення протягом 3 днів та підтвердження Торгово-промисловою палатою.<br>7.3. Сторони підтверджують, що Результати робіт є цивільними R&amp;D-розробками та не містять контрольованих товарів військового призначення без попереднього отримання експортної ліцензії UK.</td>
+  </tr>
+  <tr>
+    <td><b>8. TERM, GOVERNING LAW &amp; SIGNATURES</b><br>8.1. Valid until <b>31 December 2026</b> with automatic 12-month renewal unless terminated with 1 month's notice. Changes in bank details or address must be notified within 3 days.<br>8.2. Governed by the laws of Scotland, UK (LCIA Arbitration, London).<br><br><b>Client:</b> <span id="c3"></span> | ID: <span id="e3"></span><br>Address / IBAN: [To be completed]<br><br>_________________________ / <span id="d3"></span> /</td>
+    <td><b>8. СТРОК ДІЇ, ПРАВО ТА ПІДПИСИ СТОРІН</b><br>8.1. Діє до <b>31 грудня 2026 року</b> з автоматичною пролонгацією на 12 місяців, якщо за 1 місяць не надійде відмова. Про зміну реквізитів чи адреси Сторони повідомляють за 3 дні.<br>8.2. Регулюється правом Шотландії, UK (Арбітраж LCIA, Лондон).<br><br><b>Виконавець:</b> A2E TECH LIMITED (SC751334)<br>Edinburgh, UK | IBAN / SWIFT: [To be completed]<br><br>_________________________ / Igor Horoschak /</td>
   </tr>
 </table>
-<script>
-const E=id=>document.getElementById(id),p=new URLSearchParams(location.search);
-['c','e','d','s','v'].forEach(k=>{if(p.get(k))E(k).value=p.get(k)});
-function u(){
-  const c=E('c').value||'[Client]',e=E('e').value||'[Code]',d=E('d').value||'[Director]',s=+E('s').value,v=E('v').value;
-  ['c1','c2','c3'].forEach(i=>E(i).textContent=c);
-  ['e1','e2','e3'].forEach(i=>E(i).textContent=e);
-  ['d1','d2','d3'].forEach(i=>E(i).textContent=d);
-  E('t1').textContent=E('t2').textContent=`${s.toLocaleString()} ${v} (${(s*.3).toLocaleString()} / ${(s*.4).toLocaleString()} / ${(s*.3).toLocaleString()})`;
-}
-function cp(){
-  const q=new URLSearchParams({c:E('c').value,e:E('e').value,d:E('d').value,s:E('s').value,v:E('v').value});
-  navigator.clipboard.writeText(location.origin+location.pathname+'?'+q);
-  alert('Посилання для банку скопійовано!');
-}
-u();
-</script>
-</body></html>
+м
