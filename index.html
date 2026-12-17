@@ -2,9 +2,10 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Milestone Contract &amp; Invoice/Act Generator (Auto-Calc)</title>
+  <title>Milestone Contract Template (Demo / Satire)</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 1100px; margin: 20px auto; padding: 0 15px; color: #111; }
+    .disclaimer { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; line-height: 1.45; }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; background: #1e293b; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; align-items: center; }
     .toolbar button { background: #3b82f6; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12.5px; }
     .toolbar button:hover { opacity: 0.9; }
@@ -21,6 +22,11 @@
     [contenteditable="true"]:hover { background: #fef9c3; }
     [contenteditable="true"]:focus { background: #fef08a; border-bottom: 1px dashed #ca8a04; }
 
+    .appendix-box { margin-top: 24px; border: 1px solid #94a3b8; padding: 14px; border-radius: 6px; background: #f8fafc; }
+    .appendix-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .appendix-controls input[type="file"] { font-size: 12.5px; }
+    .screenshot-preview { max-width: 100%; max-height: 450px; border: 1px solid #cbd5e1; border-radius: 4px; display: none; margin-top: 8px; }
+
     .act-wrapper { margin-top: 32px; border-top: 2px dashed #cbd5e1; padding-top: 24px; }
     .act-bar { display: flex; gap: 8px; flex-wrap: wrap; background: #334155; color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; align-items: center; }
     .act-bar button { background: #475569; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12.5px; }
@@ -35,7 +41,7 @@
     @media print {
       .no-print { display: none !important; }
       body { margin: 0; max-width: 100%; }
-      body.print-act-only #contractArea { display: none !important; }
+      body.print-act-only #contractSection { display: none !important; }
       body.print-act-only .act-wrapper { border-top: none; margin-top: 0; padding-top: 0; }
       body.print-contract-only .act-wrapper { display: none !important; }
       [contenteditable="true"]:hover, [contenteditable="true"]:focus { background: transparent; }
@@ -43,6 +49,12 @@
   </style>
 </head>
 <body>
+
+<div class="disclaimer">
+  <b>⚠️ ПРИМІТКА / DISCLAIMER (ЖАРТІВЛИВИЙ ДЕМО-ШАБЛОН):</b><br>
+  Цей документ є <b>гумористичним демонстраційним зразком (пародією)</b>, створеним виключно для тестування функціоналу шаблону. Усі персонажі (Пан Кріт, Роб Рой Макгрегор), компанії та технічні завдання («збивання супутників лазером на світанку») є вигаданими. Ви можете замінити їх на реальні дані кліком по тексту.<br>
+  <i>This document is a <b>humorous demonstration template (satire)</b> created solely to showcase interactive contract features. All characters, companies, and technical specs are fictional. Click any text to replace it with real data.</i>
+</div>
 
 <div class="toolbar no-print">
   <button onclick="printSection('contract')">📄 PDF Договору</button>
@@ -61,6 +73,7 @@
   <span class="status" id="saveStatus">✏️ Клікніть на текст чи суму для редагування (автоперерахунок 30/40/30 увімкнено)</span>
 </div>
 
+<div id="contractSection">
 <div id="contractArea">
 <table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.4">
   <tr>
@@ -72,8 +85,8 @@
     <td><b>1. СТОРОНИ</b><br><b>Замовник:</b> <span id="c2"><i>ТОВ «Підземний Скарб Мілтек» (Пан Кріт)</i></span> (ЄДРПОУ: <span id="e2"><i>UA-KROT-2026</i></span>), зареєстроване за законодавством України, в особі <span id="d2"><i>Головного Скарбника Пана Крота</i></span>, що діє на підставі Статуту.<br><b>Виконавець:</b> <span id="v2"><i>MacGregor Highland Photonics Ltd</i></span> (Реєстр. № <i>SC-ROB-1715</i>, Шотландія, UK), в особі <span id="vd2"><i>Вождя Клану Роба Роя Макгрегора</i></span>, що діє на підставі Статуту.</td>
   </tr>
   <tr>
-    <td><b>2. SUBJECT OF THE AGREEMENT</b><br>2.1. The Contractor undertakes to perform <i>high-tech R&amp;D engineering services: optical architecture, solid-state laser emitter design, orbital trajectory tracking firmware, and bench-testing of the "Dawn Ray" Minimum Viable Product (MVP) intended for dazzling and neutralizing Low Earth Orbit (LEO) reconnaissance satellites at dawn</i> ("Services") and deliver results ("Deliverables") over 80 calendar days on a Fixed Price basis, while the Client undertakes to accept and pay for them.<br>2.2. Each Milestone is detailed in an Invoice / Specification, which forms an integral part of this Agreement.</td>
-    <td><b>2. ПРЕДМЕТ ДОГОВОРУ</b><br>2.1. Виконавець зобов’язується виконати <i>високотехнологічні інженерні R&amp;D-послуги: розробку оптичної архітектури, твердотілого лазерного випромінювача, прошивки супроводу орбітальних траєкторій та стендове тестування MVP системи «Світанковий Промінь», призначеної для засліплення та нейтралізації розвідувальних супутників на низькій навколоземній орбіті (LEO) на світанку</i> («Послуги») і передати результати («Результати робіт») протягом 80 календарних днів на умовах Fixed Price, а Замовник — прийняти та оплатити їх.<br>2.2. Кожен етап деталізується в Інвойсі / Специфікації, що є невід’ємною частиною Договору.</td>
+    <td><b>2. SUBJECT OF THE AGREEMENT</b><br>2.1. The Contractor undertakes to perform <i>high-tech R&amp;D engineering services: optical architecture, solid-state laser emitter design, orbital trajectory tracking firmware, and bench-testing of the "Dawn Ray" Minimum Viable Product (MVP) intended for dazzling and neutralizing Low Earth Orbit (LEO) reconnaissance satellites at dawn</i> ("Services") and deliver results ("Deliverables") over 80 calendar days on a Fixed Price basis, while the Client undertakes to accept and pay for them.<br>2.2. Each Milestone is detailed in Appendix No. 1 (Purchase Order / Screenshot) and Invoices, which form an integral part of this Agreement.</td>
+    <td><b>2. ПРЕДМЕТ ДОГОВОРУ</b><br>2.1. Виконавець зобов’язується виконати <i>високотехнологічні інженерні R&amp;D-послуги: розробку оптичної архітектури, твердотілого лазерного випромінювача, прошивки супроводу орбітальних траєкторій та стендове тестування MVP системи «Світанковий Промінь», призначеної для засліплення та нейтралізації розвідувальних супутників на низькій навколоземній орбіті (LEO) на світанку</i> («Послуги») і передати результати («Результати робіт») протягом 80 календарних днів на умовах Fixed Price, а Замовник — прийняти та оплатити їх.<br>2.2. Кожен етап деталізується у Додатку № 1 (Замовлення-підстава / Скріншот ТЗ) та Інвойсах, що є невід’ємною частиною Договору.</td>
   </tr>
   <tr>
     <td><b>3. VALUE, MILESTONES &amp; SETTLEMENTS</b><br>3.1. Total Fixed Contract Value: <b><i>£<span id="tot_gbp_en">9,800.00</span> GBP (equivalent to $<span id="tot_usd_en">12,480.00</span> USD / <span id="tot_uah_en">518,000.00</span> UAH)</i></b> (Outside scope of UK VAT — B2B export of services outside the UK). Once prepayment is received, the Fixed Price cannot be increased.<br>3.2. Payment Schedule: <b>Milestone 1 (30% — <i>£<span id="m1_gbp_en">2,940.00</span> / <span id="m1_uah_en">155,400.00</span> UAH</i>)</b> upfront deposit upon signing (<i>Optical Beam Architecture, BOM Lock &amp; Dawn Atmospheric Refraction Model</i>, Day 20); <b>Milestone 2 (40% — <i>£<span id="m2_gbp_en">3,920.00</span> / <span id="m2_uah_en">207,200.00</span> UAH</i>)</b> upon <i>bench-tested laser emitter &amp; LEO satellite tracking demo</i> (Day 50); <b>Milestone 3 (30% — <i>£<span id="m3_gbp_en">2,940.00</span> / <span id="m3_uah_en">155,400.00</span> UAH</i>)</b> upon <i>final MVP prototype, firmware source code &amp; IP handover</i> (Day 80).<br>3.3. Independent B2B Status: Contractor acts strictly as an independent entity (Outside IR35) using its own optical laboratory equipment in Scotland, UK.</td>
@@ -102,6 +115,20 @@
 </table>
 </div>
 
+<!-- ДОДАТОК №1: ЗАМОВЛЕННЯ-ПІДСТАВА / СКРІНШОТ -->
+<div class="appendix-box" id="appendixBox">
+  <b>APPENDIX No. 1: PURCHASE ORDER / BASIS SCREENSHOT &bull; ДОДАТОК № 1: ЗАМОВЛЕННЯ-ПІДСТАВА (СКРІНШОТ ТЗ)</b>
+  <p style="font-size:12px;margin:6px 0" contenteditable="true"><i>Підстава укладення договору: скріншот узгодження технічного завдання та бюджету від 17.12.2026 р. (додається нижче).</i></p>
+  <div class="appendix-controls no-print">
+    <label for="imgUpload" style="font-size:12.5px;font-weight:bold">📎 Прикріпити скріншот замовлення:</label>
+    <input type="file" id="imgUpload" accept="image/*" onchange="handleScreenshotUpload(event)">
+    <button type="button" onclick="clearScreenshot()" style="background:#64748b;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px">Очистити фото</button>
+  </div>
+  <img id="screenshotImg" class="screenshot-preview" alt="Purchase Order Screenshot">
+</div>
+</div>
+
+<!-- ГЕНЕРАТОР ІНВОЙСУ / АКТУ ПРИЙМАННЯ-ПЕРЕДАЧІ -->
 <div class="act-wrapper">
   <div class="act-bar no-print">
     <span>🧾 <b>Інвойс / Акт Етапу:</b></span>
@@ -135,10 +162,12 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'milestone_contract_v6_autocalc';
+  const STORAGE_KEY = 'milestone_contract_v7_joke';
+  const IMG_STORAGE_KEY = 'milestone_contract_img_v7';
   const area = document.getElementById('contractArea');
   const actArea = document.getElementById('actArea');
   const statusEl = document.getElementById('saveStatus');
+  const screenshotImg = document.getElementById('screenshotImg');
   const defaultHTML = area.innerHTML;
   let currentLang = 'both';
   let currentMilestone = 1;
@@ -146,95 +175,79 @@
   const RATE_USD_PER_GBP = 12480 / 9800;
   const RATE_UAH_PER_GBP = 518000 / 9800;
 
-  let totals = {
-    gbp: 9800.00,
-    usd: 12480.00,
-    uah: 518000.00
-  };
+  let totals = { gbp: 9800.00, usd: 12480.00, uah: 518000.00 };
 
   const MILESTONE_META = {
     1: {
-      ratio: 0.30,
-      num: 'INV-MIL-01',
-      date_en: '17 December 2026',
-      date_ua: '17 грудня 2026 р.',
-      ms_en: '1 (30% Upfront Deposit)',
-      ms_ua: '1 (30% Авансовий платіж)',
+      ratio: 0.30, num: 'INV-MIL-01',
+      date_en: '17 December 2026', date_ua: '17 грудня 2026 р.',
+      ms_en: '1 (30% Upfront Deposit)', ms_ua: '1 (30% Авансовий платіж)',
       desc_en: 'Optical Beam Architecture, BOM Lock & Dawn Atmospheric Refraction Model (Day 20)',
       desc_ua: 'Оптична архітектура, фіксація BOM та модель світанкової рефракції атмосфери (День 20)'
     },
     2: {
-      ratio: 0.40,
-      num: 'INV-MIL-02',
-      date_en: '05 February 2027',
-      date_ua: '05 лютого 2027 р.',
-      ms_en: '2 (40% Bench-Tested Prototype)',
-      ms_ua: '2 (40% Стендовий прототип)',
+      ratio: 0.40, num: 'INV-MIL-02',
+      date_en: '05 February 2027', date_ua: '05 лютого 2027 р.',
+      ms_en: '2 (40% Bench-Tested Prototype)', ms_ua: '2 (40% Стендовий прототип)',
       desc_en: 'Bench-tested laser emitter & LEO satellite tracking demo (Day 50)',
       desc_ua: 'Стендова демонстрація лазерного модуля та автосупроводу LEO-супутників (День 50)'
     },
     3: {
-      ratio: 0.30,
-      num: 'INV-MIL-03',
-      date_en: '07 March 2027',
-      date_ua: '07 березня 2027 р.',
-      ms_en: '3 (30% Final MVP & IP Handover)',
-      ms_ua: '3 (30% Фінальний MVP та передача IP)',
+      ratio: 0.30, num: 'INV-MIL-03',
+      date_en: '07 March 2027', date_ua: '07 березня 2027 р.',
+      ms_en: '3 (30% Final MVP & IP Handover)', ms_ua: '3 (30% Фінальний MVP та передача IP)',
       desc_en: 'Final MVP prototype, firmware source code & exclusive IP rights handover (Day 80)',
       desc_ua: 'Передача фінального прототипу MVP, вихідного коду прошивки та виключних IP-прав (День 80)'
     }
   };
 
   const SYNC_GROUPS = [
-    ['c1', 'c3'],
-    ['e1', 'e2', 'e3'],
-    ['d1', 'd3'],
-    ['v1', 'v2', 'v3'],
-    ['vd1', 'vd3'],
-    ['num_en', 'num_ua']
+    ['c1', 'c3'], ['e1', 'e2', 'e3'], ['d1', 'd3'],
+    ['v1', 'v2', 'v3'], ['vd1', 'vd3'], ['num_en', 'num_ua']
   ];
-
   const TOTAL_IDS = ['tot_gbp_en', 'tot_gbp_ua', 'tot_usd_en', 'tot_usd_ua', 'tot_uah_en', 'tot_uah_ua'];
+
+  function handleScreenshotUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      screenshotImg.src = evt.target.result;
+      screenshotImg.style.display = 'block';
+      try { localStorage.setItem(IMG_STORAGE_KEY, evt.target.result); } catch (err) {}
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearScreenshot() {
+    screenshotImg.src = '';
+    screenshotImg.style.display = 'none';
+    document.getElementById('imgUpload').value = '';
+    localStorage.removeItem(IMG_STORAGE_KEY);
+  }
 
   function parseNum(str) {
     if (!str) return NaN;
     const cleaned = str.replace(/[^0-9.,]/g, '').replace(/\s+/g, '');
     if (!cleaned) return NaN;
-    if (cleaned.includes(',') && !cleaned.includes('.')) {
-      return parseFloat(cleaned.replace(',', '.'));
-    }
+    if (cleaned.includes(',') && !cleaned.includes('.')) return parseFloat(cleaned.replace(',', '.'));
     return parseFloat(cleaned.replace(/,/g, ''));
   }
 
-  function fmtEN(val) {
-    return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function fmtUA(val) {
-    return val.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/ /g, ' ');
-  }
-
-  function setTxt(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  }
+  function fmtEN(val) { return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtUA(val) { return val.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00A0/g, ' '); }
+  function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
   function recalculateAll(sourceId, rawValue) {
     const val = parseNum(rawValue);
     if (isNaN(val) || val <= 0) return;
 
     if (sourceId.startsWith('tot_gbp')) {
-      totals.gbp = val;
-      totals.usd = val * RATE_USD_PER_GBP;
-      totals.uah = val * RATE_UAH_PER_GBP;
+      totals.gbp = val; totals.usd = val * RATE_USD_PER_GBP; totals.uah = val * RATE_UAH_PER_GBP;
     } else if (sourceId.startsWith('tot_usd')) {
-      totals.usd = val;
-      totals.gbp = val / RATE_USD_PER_GBP;
-      totals.uah = totals.gbp * RATE_UAH_PER_GBP;
+      totals.usd = val; totals.gbp = val / RATE_USD_PER_GBP; totals.uah = totals.gbp * RATE_UAH_PER_GBP;
     } else if (sourceId.startsWith('tot_uah')) {
-      totals.uah = val;
-      totals.gbp = val / RATE_UAH_PER_GBP;
-      totals.usd = totals.gbp * RATE_USD_PER_GBP;
+      totals.uah = val; totals.gbp = val / RATE_UAH_PER_GBP; totals.usd = totals.gbp * RATE_USD_PER_GBP;
     }
 
     if (sourceId !== 'tot_gbp_en') setTxt('tot_gbp_en', fmtEN(totals.gbp));
@@ -248,34 +261,24 @@
       const r = MILESTONE_META[ms].ratio;
       const gbpMs = totals.gbp * r;
       const uahMs = totals.uah * r;
-
       setTxt(`m${ms}_gbp_en`, fmtEN(gbpMs));
       setTxt(`m${ms}_uah_en`, fmtEN(uahMs));
       setTxt(`m${ms}_gbp_ua`, fmtUA(gbpMs));
       setTxt(`m${ms}_uah_ua`, fmtUA(uahMs));
-
       const pct = Math.round(r * 100);
       const btn = document.getElementById(`ms-btn-${ms}`);
       if (btn) btn.textContent = `Етап ${ms} (${pct}% — £${fmtEN(gbpMs)})`;
     });
-
     updateActAmounts();
   }
 
   function updateActAmounts() {
     const r = MILESTONE_META[currentMilestone].ratio;
-    const gbpMs = totals.gbp * r;
-    const usdMs = totals.usd * r;
-    const uahMs = totals.uah * r;
-
+    const gbpMs = totals.gbp * r, usdMs = totals.usd * r, uahMs = totals.uah * r;
     const sumEnEl = document.getElementById('act_sum_en');
     const sumUaEl = document.getElementById('act_sum_ua');
-    if (sumEnEl) {
-      sumEnEl.innerHTML = `<i>£${fmtEN(gbpMs)} GBP (equivalent to $${fmtEN(usdMs)} USD / ${fmtEN(uahMs)} UAH)</i>`;
-    }
-    if (sumUaEl) {
-      sumUaEl.innerHTML = `<i>£${fmtUA(gbpMs)} GBP (еквівалент $${fmtUA(usdMs)} USD / ${fmtUA(uahMs)} грн)</i>`;
-    }
+    if (sumEnEl) sumEnEl.innerHTML = `<i>£${fmtEN(gbpMs)} GBP (equivalent to $${fmtEN(usdMs)} USD / ${fmtEN(uahMs)} UAH)</i>`;
+    if (sumUaEl) sumUaEl.innerHTML = `<i>£${fmtUA(gbpMs)} GBP (еквівалент $${fmtUA(usdMs)} USD / ${fmtUA(uahMs)} грн)</i>`;
   }
 
   function readTotalsFromDOM() {
@@ -285,7 +288,6 @@
     if (!isNaN(gbp) && gbp > 0) totals.gbp = gbp;
     if (!isNaN(usd) && usd > 0) totals.usd = usd;
     if (!isNaN(uah) && uah > 0) totals.uah = uah;
-
     [1, 2, 3].forEach(ms => {
       const r = MILESTONE_META[ms].ratio;
       const pct = Math.round(r * 100);
@@ -297,7 +299,6 @@
   function syncPartiesToAct() {
     const getHtml = (id) => document.getElementById(id) ? document.getElementById(id).innerHTML : '';
     const setHtml = (id, val) => { if (document.getElementById(id)) document.getElementById(id).innerHTML = val; };
-
     setHtml('act_agr_en', getHtml('num_en'));
     setHtml('act_agr_ua', getHtml('num_ua'));
     setHtml('act_c_en', getHtml('c1'));
@@ -315,15 +316,10 @@
     const d = MILESTONE_META[num];
     document.querySelectorAll('.act-bar button[id^="ms-btn-"]').forEach(b => b.classList.remove('active-ms'));
     document.getElementById('ms-btn-' + num).classList.add('active-ms');
-
-    setTxt('act_num_en', d.num);
-    setTxt('act_num_ua', d.num);
-    setTxt('act_date_en', d.date_en);
-    setTxt('act_date_ua', d.date_ua);
-    setTxt('act_ms_en', d.ms_en);
-    setTxt('act_ms_ua', d.ms_ua);
-    setTxt('act_desc_en', d.desc_en);
-    setTxt('act_desc_ua', d.desc_ua);
+    setTxt('act_num_en', d.num); setTxt('act_num_ua', d.num);
+    setTxt('act_date_en', d.date_en); setTxt('act_date_ua', d.date_ua);
+    setTxt('act_ms_en', d.ms_en); setTxt('act_ms_ua', d.ms_ua);
+    setTxt('act_desc_en', d.desc_en); setTxt('act_desc_ua', d.desc_ua);
     updateActAmounts();
     syncPartiesToAct();
   }
@@ -331,8 +327,7 @@
   function setLang(lang) {
     currentLang = lang;
     const cls = lang === 'both' ? '' : 'lang-' + lang;
-    area.className = cls;
-    actArea.className = cls;
+    area.className = cls; actArea.className = cls;
     document.querySelectorAll('.lang-group button').forEach(b => b.classList.remove('active'));
     document.getElementById('btn-' + lang).classList.add('active');
   }
@@ -341,15 +336,12 @@
     const q = query.trim().toLowerCase();
     const rows = area.querySelectorAll('tr');
     let visibleCount = 0;
-
     rows.forEach((row, index) => {
       if (index === 0) return;
-      const text = row.innerText.toLowerCase();
-      const match = !q || text.includes(q);
+      const match = !q || row.innerText.toLowerCase().includes(q);
       row.style.display = match ? '' : 'none';
       if (match) visibleCount++;
     });
-
     statusEl.textContent = q
       ? `🔍 Знайдено пунктів: ${visibleCount} (очистіть поле пошуку, щоб повернути весь текст)`
       : '✏️ Клікніть на текст чи суму для редагування (автоперерахунок 30/40/30 увімкнено)';
@@ -372,27 +364,22 @@
   }
 
   async function loadInitialState() {
+    const savedImg = localStorage.getItem(IMG_STORAGE_KEY);
+    if (savedImg) { screenshotImg.src = savedImg; screenshotImg.style.display = 'block'; }
+
     const hash = window.location.hash;
     if (hash.startsWith('#gz=')) {
       try {
         const decoded = await decompressFromBase64(decodeURIComponent(hash.slice(4)));
         area.innerHTML = decoded;
         localStorage.setItem(STORAGE_KEY, decoded);
-        enableEditing();
-        readTotalsFromDOM();
-        selectMilestone(currentMilestone);
+        enableEditing(); readTotalsFromDOM(); selectMilestone(currentMilestone);
         statusEl.textContent = '⚖️ Завантажено версію договору за посиланням';
         return;
-      } catch (e) {
-        console.error('Помилка читання посилання:', e);
-      }
+      } catch (e) {}
     }
-    if (localStorage.getItem(STORAGE_KEY)) {
-      area.innerHTML = localStorage.getItem(STORAGE_KEY);
-    }
-    enableEditing();
-    readTotalsFromDOM();
-    selectMilestone(currentMilestone);
+    if (localStorage.getItem(STORAGE_KEY)) area.innerHTML = localStorage.getItem(STORAGE_KEY);
+    enableEditing(); readTotalsFromDOM(); selectMilestone(currentMilestone);
   }
 
   function enableEditing() {
@@ -412,10 +399,7 @@
       let node = sel.anchorNode;
       while (node && node !== area) {
         if (node.id) {
-          if (TOTAL_IDS.includes(node.id)) {
-            recalculateAll(node.id, node.textContent);
-            break;
-          }
+          if (TOTAL_IDS.includes(node.id)) { recalculateAll(node.id, node.textContent); break; }
           const group = SYNC_GROUPS.find(g => g.includes(node.id));
           if (group) {
             group.forEach(targetId => {
@@ -432,9 +416,7 @@
     }
     syncPartiesToAct();
     localStorage.setItem(STORAGE_KEY, area.innerHTML);
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     statusEl.textContent = '✅ Збережено, синхронізовано та перераховано (' + new Date().toLocaleTimeString() + ')';
   });
 
@@ -449,7 +431,6 @@
     const clone = getCleanClone(area, false);
     const packed = encodeURIComponent(await compressToBase64(clone.innerHTML));
     const shareUrl = window.location.origin + window.location.pathname + '#gz=' + packed;
-
     navigator.clipboard.writeText(shareUrl).then(() => {
       statusEl.textContent = '🔗 Посилання скопійовано! Надішліть його юристу.';
       alert('Стиснене посилання із вашою версією договору скопійовано в буфер обміну!');
@@ -466,8 +447,7 @@
       setLang('both');
       totals = { gbp: 9800.00, usd: 12480.00, uah: 518000.00 };
       area.innerHTML = defaultHTML;
-      enableEditing();
-      selectMilestone(1);
+      enableEditing(); selectMilestone(1);
       statusEl.textContent = '↺ Шаблон відновлено';
     }
   }
@@ -476,11 +456,10 @@
     const clone = container.cloneNode(true);
     clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
     clone.querySelectorAll('[id]').forEach(el => el.style.borderBottom = 'none');
+    clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
     if (applyCurrentView) {
-      clone.querySelectorAll('tr').forEach(tr => {
-        if (tr.style.display === 'none') tr.remove();
-      });
+      clone.querySelectorAll('tr').forEach(tr => { if (tr.style.display === 'none') tr.remove(); });
       if (currentLang === 'en') {
         clone.querySelectorAll('tr').forEach(tr => {
           if (tr.children[1]) tr.children[1].remove();
@@ -501,9 +480,9 @@
   function exportToWord(target) {
     const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://w3.org'><head><meta charset='utf-8'></head><body>";
     const footer = "</body></html>";
-    const container = target === 'act' ? actArea : area;
+    const container = target === 'act' ? actArea : document.getElementById('contractSection');
     const clone = getCleanClone(container, true);
-    const blob = new Blob(['﻿', header + clone.innerHTML + footer], { type: 'application/msword' });
+    const blob = new Blob(['\ufeff', header + clone.innerHTML + footer], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
