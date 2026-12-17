@@ -1,7 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Milestone Contract &amp; Invoice/Act Generator (Auto-Calc)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1100px; margin: 20px auto; padding: 0 15px; color: #111; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; background: #1e293b; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; align-items: center; }
+    .toolbar button { background: #3b82f6; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12.5px; }
+    .toolbar button:hover { opacity: 0.9; }
+    .toolbar button.word { background: #0d9488; }
+    .toolbar button.share { background: #8b5cf6; }
+    .toolbar button.reset { background: #ef4444; margin-left: auto; }
+    .lang-group { display: inline-flex; background: #0f172a; padding: 3px; border-radius: 6px; gap: 3px; }
+    .lang-group button { background: transparent; color: #94a3b8; padding: 5px 9px; font-size: 12px; }
+    .lang-group button.active { background: #475569; color: #fff; }
+    .search-input { padding: 6px 10px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12.5px; width: 170px; }
+    .search-input::placeholder { color: #94a3b8; }
+    .status { font-size: 12px; color: #94a3b8; width: 100%; margin-top: 4px; }
+    [contenteditable="true"] { outline: none; transition: background 0.2s; }
+    [contenteditable="true"]:hover { background: #fef9c3; }
+    [contenteditable="true"]:focus { background: #fef08a; border-bottom: 1px dashed #ca8a04; }
+
+    .act-wrapper { margin-top: 32px; border-top: 2px dashed #cbd5e1; padding-top: 24px; }
+    .act-bar { display: flex; gap: 8px; flex-wrap: wrap; background: #334155; color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; align-items: center; }
+    .act-bar button { background: #475569; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12.5px; }
+    .act-bar button.active-ms { background: #f59e0b; color: #0f172a; }
+    .act-bar button.act-pdf { background: #3b82f6; margin-left: auto; }
+    .act-bar button.act-word { background: #0d9488; }
+
+    .lang-en th:nth-child(2), .lang-en td:nth-child(2) { display: none; }
+    .lang-ua th:nth-child(1), .lang-ua td:nth-child(1) { display: none; }
+    .lang-en th:nth-child(1), .lang-ua th:nth-child(2) { width: 100% !important; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { margin: 0; max-width: 100%; }
+      body.print-act-only #contractArea { display: none !important; }
+      body.print-act-only .act-wrapper { border-top: none; margin-top: 0; padding-top: 0; }
+      body.print-contract-only .act-wrapper { display: none !important; }
+      [contenteditable="true"]:hover, [contenteditable="true"]:focus { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <button onclick="printSection('contract')">📄 PDF Договору</button>
+  <button class="word" onclick="exportToWord('contract')">📝 Word Договору</button>
+  <button class="share" onclick="shareContractLink()">🔗 Поділитися (URL)</button>
+  
+  <div class="lang-group" title="Перемикач мов">
+    <button id="btn-both" class="active" onclick="setLang('both')">EN + UA</button>
+    <button id="btn-en" onclick="setLang('en')">Тільки EN</button>
+    <button id="btn-ua" onclick="setLang('ua')">Тільки UA</button>
+  </div>
+
+  <input type="text" id="searchInput" class="search-input" placeholder="🔍 Пошук по пунктах..." oninput="filterClauses(this.value)">
+  
+  <button class="reset" onclick="resetContract()">↺ Скинути</button>
+  <span class="status" id="saveStatus">✏️ Клікніть на текст чи суму для редагування (автоперерахунок 30/40/30 увімкнено)</span>
+</div>
+
+<div id="contractArea">
 <table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.4">
   <tr>
-    <th style="width:50%;background:#F4F3EF">FOREIGN ECONOMIC R&amp;D SERVICES AGREEMENT (FIXED PRICE / MILESTONE-BASED)<br><small>Date: <i>«17» December 2026</i> | Agreement No.: <i>MIL-DAWN-12480</i></small></th>
-    <th style="width:50%;background:#F4F3EF">ЗОВНІШНЬОЕКОНОМІЧНИЙ ДОГОВІР ПРО НАДАННЯ R&amp;D-ПОСЛУГ (FIXED PRICE / MILESTONE-ОСНОВА)<br><small>Дата: <i>«17» грудня 2026 р.</i> | Договір №: <i>MIL-DAWN-12480</i></small></th>
+    <th style="width:50%;background:#F4F3EF">FOREIGN ECONOMIC R&amp;D SERVICES AGREEMENT (FIXED PRICE / MILESTONE-BASED)<br><small>Date: <i id="date_en">«17» December 2026</i> | Agreement No.: <i id="num_en">MIL-DAWN-12480</i></small></th>
+    <th style="width:50%;background:#F4F3EF">ЗОВНІШНЬОЕКОНОМІЧНИЙ ДОГОВІР ПРО НАДАННЯ R&amp;D-ПОСЛУГ (FIXED PRICE / MILESTONE-ОСНОВА)<br><small>Дата: <i id="date_ua">«17» грудня 2026 р.</i> | Договір №: <i id="num_ua">MIL-DAWN-12480</i></small></th>
   </tr>
   <tr>
     <td><b>1. PARTIES</b><br><b>Client:</b> <span id="c1"><i>LLC "Underground Vault Miltech" (Pan Krot)</i></span> (Reg. ID / EDRPOU: <span id="e1"><i>UA-KROT-2026</i></span>), registered under the laws of Ukraine, represented by <span id="d1"><i>Chief Treasurer Pan Krot</i></span>, acting under the Charter.<br><b>Contractor:</b> <span id="v1"><i>MacGregor Highland Photonics Ltd</i></span> (Company No. <i>SC-ROB-1715</i>, Scotland, UK), represented by <span id="vd1"><i>Clan Chieftain Rob Roy MacGregor</i></span>, acting under the Articles of Association.</td>
@@ -12,8 +76,8 @@
     <td><b>2. ПРЕДМЕТ ДОГОВОРУ</b><br>2.1. Виконавець зобов’язується виконати <i>високотехнологічні інженерні R&amp;D-послуги: розробку оптичної архітектури, твердотілого лазерного випромінювача, прошивки супроводу орбітальних траєкторій та стендове тестування MVP системи «Світанковий Промінь», призначеної для засліплення та нейтралізації розвідувальних супутників на низькій навколоземній орбіті (LEO) на світанку</i> («Послуги») і передати результати («Результати робіт») протягом 80 календарних днів на умовах Fixed Price, а Замовник — прийняти та оплатити їх.<br>2.2. Кожен етап деталізується в Інвойсі / Специфікації, що є невід’ємною частиною Договору.</td>
   </tr>
   <tr>
-    <td><b>3. VALUE, MILESTONES &amp; SETTLEMENTS</b><br>3.1. Total Fixed Contract Value: <b id="t1"><i>£9,800.00 GBP (equivalent to $12,480 USD / 518,000.00 UAH)</i></b> (Outside scope of UK VAT — B2B export of services outside the UK). Once prepayment is received, the Fixed Price cannot be increased.<br>3.2. Payment Schedule: <b>Milestone 1 (30% — <i>£2,940.00 / 155,400 UAH</i>)</b> upfront deposit upon signing (<i>Optical Beam Architecture, BOM Lock &amp; Dawn Atmospheric Refraction Model</i>, Day 20); <b>Milestone 2 (40% — <i>£3,920.00 / 207,200 UAH</i>)</b> upon <i>bench-tested laser emitter &amp; LEO satellite tracking demo</i> (Day 50); <b>Milestone 3 (30% — <i>£2,940.00 / 155,400 UAH</i>)</b> upon <i>final MVP prototype, firmware source code &amp; IP handover</i> (Day 80).<br>3.3. Independent B2B Status: Contractor acts strictly as an independent entity (Outside IR35) using its own optical laboratory equipment in Scotland, UK.</td>
-    <td><b>3. ЦІНА, ЕТАПИ ТА ПОРЯДОК РОЗРАХУНКІВ</b><br>3.1. Загальна фіксована вартість Договору (Fixed Price): <b id="t2"><i>£9 800,00 GBP (еквівалент $12 480 USD / 518 000,00 грн)</i></b> (без ПДВ UK — експорт B2B-послуг за межі Великої Британії). Після надходження передоплати фіксована ціна Етапу не може змінюватися в бік збільшення.<br>3.2. Графік оплати: <b>Етап 1 (30% — <i>£2 940,00 / 155 400 грн</i>)</b> аванс після підписання (<i>оптична архітектура, фіксація BOM та модель світанкової рефракції атмосфери</i>, День 20); <b>Етап 2 (40% — <i>£3 920,00 / 207 200 грн</i>)</b> після <i>стендової демонстрації лазерного модуля та автосупроводу LEO-супутників</i> (День 50); <b>Етап 3 (30% — <i>£2 940,00 / 155 400 грн</i>)</b> після <i>передачі фінального прототипу MVP, вихідного коду прошивки та IP</i> (День 80).<br>3.3. Незалежний статус B2B: Виконавець діє як незалежна юридична особа (Outside IR35) на власній оптичній лабораторній базі у Шотландії, UK.</td>
+    <td><b>3. VALUE, MILESTONES &amp; SETTLEMENTS</b><br>3.1. Total Fixed Contract Value: <b><i>£<span id="tot_gbp_en">9,800.00</span> GBP (equivalent to $<span id="tot_usd_en">12,480.00</span> USD / <span id="tot_uah_en">518,000.00</span> UAH)</i></b> (Outside scope of UK VAT — B2B export of services outside the UK). Once prepayment is received, the Fixed Price cannot be increased.<br>3.2. Payment Schedule: <b>Milestone 1 (30% — <i>£<span id="m1_gbp_en">2,940.00</span> / <span id="m1_uah_en">155,400.00</span> UAH</i>)</b> upfront deposit upon signing (<i>Optical Beam Architecture, BOM Lock &amp; Dawn Atmospheric Refraction Model</i>, Day 20); <b>Milestone 2 (40% — <i>£<span id="m2_gbp_en">3,920.00</span> / <span id="m2_uah_en">207,200.00</span> UAH</i>)</b> upon <i>bench-tested laser emitter &amp; LEO satellite tracking demo</i> (Day 50); <b>Milestone 3 (30% — <i>£<span id="m3_gbp_en">2,940.00</span> / <span id="m3_uah_en">155,400.00</span> UAH</i>)</b> upon <i>final MVP prototype, firmware source code &amp; IP handover</i> (Day 80).<br>3.3. Independent B2B Status: Contractor acts strictly as an independent entity (Outside IR35) using its own optical laboratory equipment in Scotland, UK.</td>
+    <td><b>3. ЦІНА, ЕТАПИ ТА ПОРЯДОК РОЗРАХУНКІВ</b><br>3.1. Загальна фіксована вартість Договору (Fixed Price): <b><i>£<span id="tot_gbp_ua">9 800,00</span> GBP (еквівалент $<span id="tot_usd_ua">12 480,00</span> USD / <span id="tot_uah_ua">518 000,00</span> грн)</i></b> (без ПДВ UK — експорт B2B-послуг за межі Великої Британії). Після надходження передоплати фіксована ціна Етапу не може змінюватися в бік збільшення.<br>3.2. Графік оплати: <b>Етап 1 (30% — <i>£<span id="m1_gbp_ua">2 940,00</span> / <span id="m1_uah_ua">155 400,00</span> грн</i>)</b> аванс після підписання (<i>оптична архітектура, фіксація BOM та модель світанкової рефракції атмосфери</i>, День 20); <b>Етап 2 (40% — <i>£<span id="m2_gbp_ua">3 920,00</span> / <span id="m2_uah_ua">207 200,00</span> грн</i>)</b> після <i>стендової демонстрації лазерного модуля та автосупроводу LEO-супутників</i> (День 50); <b>Етап 3 (30% — <i>£<span id="m3_gbp_ua">2 940,00</span> / <span id="m3_uah_ua">155 400,00</span> грн</i>)</b> після <i>передачі фінального прототипу MVP, вихідного коду прошивки та IP</i> (День 80).<br>3.3. Незалежний статус B2B: Виконавець діє як незалежна юридична особа (Outside IR35) на власній оптичній лабораторній базі у Шотландії, UK.</td>
   </tr>
   <tr>
     <td><b>4. WARRANTY &amp; LIABILITY</b><br>4.1. In case of defects in Deliverables (beam divergence errors or tracking lag), the Contractor shall rectify them at its own expense within <b>20 (twenty) calendar days</b> from the Client's written notice.<br>4.2. Contractor provides a <b>12-month warranty</b> on developed firmware/optical schematics subject to proper operating conditions.<br>4.3. Neither Party is liable for the other Party's tax or fiscal obligations in its respective jurisdiction.</td>
@@ -32,7 +96,423 @@
     <td><b>7. КОНФІДЕНЦІЙНІСТЬ, ФОРС-МАЖОР ТА ЕКСПОРТНИЙ КОНТРОЛЬ</b><br>7.1. Уся технічна та комерційна інформація є конфіденційною (5 років).<br>7.2. Форс-мажор (військові дії, стихійне лихо, блокада або щільна світанкова хмарність над Гайлендом) відтерміновує зобов’язання за умови письмового повідомлення протягом 3 днів та підтвердження Торгово-промисловою палатою.<br>7.3. Сторони підтверджують, що Результати робіт є оптичними R&amp;D-прототипами подвійного призначення та відповідають правилам експортного контролю UK (ECJU); передача контрольованих лазерних вузлів здійснюється лише після отримання експортної ліцензії UK.</td>
   </tr>
   <tr>
-    <td><b>8. TERM, GOVERNING LAW &amp; SIGNATURES</b><br>8.1. Valid until <b>31 December 2026</b> with automatic 12-month renewal unless terminated with 1 month's notice. Changes in bank details or address must be notified within 3 days.<br>8.2. Governed by the laws of Scotland, UK (LCIA Arbitration, London).<br><br><b>Client:</b> <span id="c3"><i>LLC "Underground Vault Miltech"</i></span> | ID: <span id="e3"><i>UA-KROT-2026</i></span><br>Address: <i>1 Deep Burrow Bunker, Kyiv, Ukraine</i><br>Bank / IBAN / SWIFT: <i>UA00KROT00000000000000001 (Sich Miltech Bank)</i><br><br>_________________________ / <span id="d3"><i>Pan Krot</i></span> /</td>
-    <td><b>8. СТРОК ДІЇ, ПРАВО ТА ПІДПИСИ СТОРІН</b><br>8.1. Діє до <b>31 грудня 2026 року</b> з автоматичною пролонгацією на 12 місяців, якщо за 1 місяць не надійде відмова. Про зміну реквізитів чи адреси Сторони повідомляють за 3 дні.<br>8.2. Регулюється правом Шотландії, UK (Арбітраж LCIA, Лондон).<br><br><b>Виконавець:</b> <span id="v3"><i>MacGregor Highland Photonics Ltd</i></span> | Reg. No: <i>SC-ROB-1715</i><br>Address: <i>1 Trossachs Optical Lab, Stirling, Scotland, UK</i><br>Bank / IBAN / SWIFT: <i>GB00CLAN00000000000000002 (Royal Bank of Scotland)</i><br><br>_________________________ / <span id="vd3"><i>Rob Roy MacGregor</i></span> /</td>
+    <td><b>8. TERM, GOVERNING LAW &amp; SIGNATURES</b><br>8.1. Valid until <b>31 December 2026</b> with automatic 12-month renewal unless terminated with 1 month's notice. Changes in bank details or address must be notified within 3 days.<br>8.2. Governed by the laws of Scotland, UK (LCIA Arbitration, London).<br><br><b>Client:</b> <span id="c3"><i>LLC "Underground Vault Miltech" (Pan Krot)</i></span> | ID: <span id="e3"><i>UA-KROT-2026</i></span><br>Address: <i id="addr_c">1 Deep Burrow Bunker, Kyiv, Ukraine</i><br>Bank / IBAN / SWIFT: <i id="bank_c">UA00KROT00000000000000001 (Sich Miltech Bank)</i><br><br>_________________________ / <span id="d3"><i>Chief Treasurer Pan Krot</i></span> /</td>
+    <td><b>8. СТРОК ДІЇ, ПРАВО ТА ПІДПИСИ СТОРІН</b><br>8.1. Діє до <b>31 грудня 2026 року</b> з автоматичною пролонгацією на 12 місяців, якщо за 1 місяць не надійде відмова. Про зміну реквізитів чи адреси Сторони повідомляють за 3 дні.<br>8.2. Регулюється правом Шотландії, UK (Арбітраж LCIA, Лондон).<br><br><b>Виконавець:</b> <span id="v3"><i>MacGregor Highland Photonics Ltd</i></span> | Reg. No: <i>SC-ROB-1715</i><br>Address: <i id="addr_v">1 Trossachs Optical Lab, Stirling, Scotland, UK</i><br>Bank / IBAN / SWIFT: <i id="bank_v">GB00CLAN00000000000000002 (Royal Bank of Scotland)</i><br><br>_________________________ / <span id="vd3"><i>Clan Chieftain Rob Roy MacGregor</i></span> /</td>
   </tr>
 </table>
+</div>
+
+<div class="act-wrapper">
+  <div class="act-bar no-print">
+    <span>🧾 <b>Інвойс / Акт Етапу:</b></span>
+    <button id="ms-btn-1" class="active-ms" onclick="selectMilestone(1)">Етап 1 (30% — £2,940.00)</button>
+    <button id="ms-btn-2" onclick="selectMilestone(2)">Етап 2 (40% — £3,920.00)</button>
+    <button id="ms-btn-3" onclick="selectMilestone(3)">Етап 3 (30% — £2,940.00)</button>
+    <button class="act-pdf" onclick="printSection('act')">📄 PDF Інвойсу-Акту</button>
+    <button class="act-word" onclick="exportToWord('act')">📝 Word Інвойсу-Акту</button>
+  </div>
+
+  <div id="actArea">
+    <table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.4">
+      <tr>
+        <th style="width:50%;background:#E2E8F0">COMMERCIAL INVOICE &amp; ACCEPTANCE ACT No. <i id="act_num_en">INV-MIL-01</i><br><small>Date: <i id="act_date_en">17 December 2026</i> | Under Agreement No. <i id="act_agr_en">MIL-DAWN-12480</i></small></th>
+        <th style="width:50%;background:#E2E8F0">ІНВОЙС ТА АКТ ПРИЙМАННЯ-ПЕРЕДАЧІ ПОСЛУГ № <i id="act_num_ua">INV-MIL-01</i><br><small>Дата: <i id="act_date_ua">17 грудня 2026 р.</i> | До Договору № <i id="act_agr_ua">MIL-DAWN-12480</i></small></th>
+      </tr>
+      <tr>
+        <td><b>1. DELIVERABLES &amp; MILESTONE SUMMARY</b><br>We, the undersigned, <span id="act_v_en"><i>MacGregor Highland Photonics Ltd</i></span> (Contractor) and <span id="act_c_en"><i>LLC "Underground Vault Miltech" (Pan Krot)</i></span> (Client), confirm that <b>Milestone <span id="act_ms_en">1 (30% Upfront Deposit)</span></b> has been duly invoiced / completed and accepted without objections:<br><br><b>Scope of Milestone:</b> <i id="act_desc_en">Optical Beam Architecture, BOM Lock &amp; Dawn Atmospheric Refraction Model (Day 20)</i></td>
+        <td><b>1. ЗМІСТ ТА ОБСЯГ ПОСЛУГ ЗА ЕТАПОМ</b><br>Ми, що нижче підписалися, <span id="act_v_ua"><i>MacGregor Highland Photonics Ltd</i></span> (Виконавець) та <span id="act_c_ua"><i>ТОВ «Підземний Скарб Мілтек» (Пан Кріт)</i></span> (Замовник), підтверджуємо, що <b>Етап <span id="act_ms_ua">1 (30% Авансовий платіж)</span></b> виставлено до оплати / виконано та прийнято без зауважень:<br><br><b>Опис робіт Етапу:</b> <i id="act_desc_ua">Оптична архітектура, фіксація BOM та модель світанкової рефракції атмосфери (День 20)</i></td>
+      </tr>
+      <tr>
+        <td><b>2. AMOUNT PAYABLE &amp; TAX NOTE</b><br><b>Total Amount Due:</b> <b id="act_sum_en"><i>£2,940.00 GBP (equivalent to $3,744.00 USD / 155,400.00 UAH)</i></b><br><i>VAT Note: Outside scope of UK VAT (Article 44 EU VAT Directive / UK Place of Supply B2B export of services).</i></td>
+        <td><b>2. СУМА ДО ОПЛАТИ ТА ПОДАТКОВЕ ЗАСТЕРЕЖЕННЯ</b><br><b>Загальна сума до сплати:</b> <b id="act_sum_ua"><i>£2 940,00 GBP (еквівалент $3 744,00 USD / 155 400,00 грн)</i></b><br><i>Примітка щодо ПДВ: Без ПДВ UK (експорт B2B-послуг за межі Великої Британії).</i></td>
+      </tr>
+      <tr>
+        <td><b>3. PAYMENT &amp; SIGNATURES</b><br><b>Beneficiary Bank:</b> <i id="act_bank_v">GB00CLAN00000000000000002 (Royal Bank of Scotland)</i><br><br><b>Client / Замовник:</b> _____________________ / <span id="act_sign_c"><i>Chief Treasurer Pan Krot</i></span> /</td>
+        <td><b>3. ПЛАТІЖНІ РЕКВІЗИТИ ТА ПІДПИСИ</b><br><b>Банк отримувача:</b> <i id="act_bank_v_ua">GB00CLAN00000000000000002 (Royal Bank of Scotland)</i><br><br><b>Contractor / Виконавець:</b> _____________________ / <span id="act_sign_v"><i>Clan Chieftain Rob Roy MacGregor</i></span> /</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'milestone_contract_v6_autocalc';
+  const area = document.getElementById('contractArea');
+  const actArea = document.getElementById('actArea');
+  const statusEl = document.getElementById('saveStatus');
+  const defaultHTML = area.innerHTML;
+  let currentLang = 'both';
+  let currentMilestone = 1;
+
+  const RATE_USD_PER_GBP = 12480 / 9800;
+  const RATE_UAH_PER_GBP = 518000 / 9800;
+
+  let totals = {
+    gbp: 9800.00,
+    usd: 12480.00,
+    uah: 518000.00
+  };
+
+  const MILESTONE_META = {
+    1: {
+      ratio: 0.30,
+      num: 'INV-MIL-01',
+      date_en: '17 December 2026',
+      date_ua: '17 грудня 2026 р.',
+      ms_en: '1 (30% Upfront Deposit)',
+      ms_ua: '1 (30% Авансовий платіж)',
+      desc_en: 'Optical Beam Architecture, BOM Lock & Dawn Atmospheric Refraction Model (Day 20)',
+      desc_ua: 'Оптична архітектура, фіксація BOM та модель світанкової рефракції атмосфери (День 20)'
+    },
+    2: {
+      ratio: 0.40,
+      num: 'INV-MIL-02',
+      date_en: '05 February 2027',
+      date_ua: '05 лютого 2027 р.',
+      ms_en: '2 (40% Bench-Tested Prototype)',
+      ms_ua: '2 (40% Стендовий прототип)',
+      desc_en: 'Bench-tested laser emitter & LEO satellite tracking demo (Day 50)',
+      desc_ua: 'Стендова демонстрація лазерного модуля та автосупроводу LEO-супутників (День 50)'
+    },
+    3: {
+      ratio: 0.30,
+      num: 'INV-MIL-03',
+      date_en: '07 March 2027',
+      date_ua: '07 березня 2027 р.',
+      ms_en: '3 (30% Final MVP & IP Handover)',
+      ms_ua: '3 (30% Фінальний MVP та передача IP)',
+      desc_en: 'Final MVP prototype, firmware source code & exclusive IP rights handover (Day 80)',
+      desc_ua: 'Передача фінального прототипу MVP, вихідного коду прошивки та виключних IP-прав (День 80)'
+    }
+  };
+
+  const SYNC_GROUPS = [
+    ['c1', 'c3'],
+    ['e1', 'e2', 'e3'],
+    ['d1', 'd3'],
+    ['v1', 'v2', 'v3'],
+    ['vd1', 'vd3'],
+    ['num_en', 'num_ua']
+  ];
+
+  const TOTAL_IDS = ['tot_gbp_en', 'tot_gbp_ua', 'tot_usd_en', 'tot_usd_ua', 'tot_uah_en', 'tot_uah_ua'];
+
+  function parseNum(str) {
+    if (!str) return NaN;
+    const cleaned = str.replace(/[^0-9.,]/g, '').replace(/\s+/g, '');
+    if (!cleaned) return NaN;
+    if (cleaned.includes(',') && !cleaned.includes('.')) {
+      return parseFloat(cleaned.replace(',', '.'));
+    }
+    return parseFloat(cleaned.replace(/,/g, ''));
+  }
+
+  function fmtEN(val) {
+    return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtUA(val) {
+    return val.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/ /g, ' ');
+  }
+
+  function setTxt(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function recalculateAll(sourceId, rawValue) {
+    const val = parseNum(rawValue);
+    if (isNaN(val) || val <= 0) return;
+
+    if (sourceId.startsWith('tot_gbp')) {
+      totals.gbp = val;
+      totals.usd = val * RATE_USD_PER_GBP;
+      totals.uah = val * RATE_UAH_PER_GBP;
+    } else if (sourceId.startsWith('tot_usd')) {
+      totals.usd = val;
+      totals.gbp = val / RATE_USD_PER_GBP;
+      totals.uah = totals.gbp * RATE_UAH_PER_GBP;
+    } else if (sourceId.startsWith('tot_uah')) {
+      totals.uah = val;
+      totals.gbp = val / RATE_UAH_PER_GBP;
+      totals.usd = totals.gbp * RATE_USD_PER_GBP;
+    }
+
+    if (sourceId !== 'tot_gbp_en') setTxt('tot_gbp_en', fmtEN(totals.gbp));
+    if (sourceId !== 'tot_gbp_ua') setTxt('tot_gbp_ua', fmtUA(totals.gbp));
+    if (sourceId !== 'tot_usd_en') setTxt('tot_usd_en', fmtEN(totals.usd));
+    if (sourceId !== 'tot_usd_ua') setTxt('tot_usd_ua', fmtUA(totals.usd));
+    if (sourceId !== 'tot_uah_en') setTxt('tot_uah_en', fmtEN(totals.uah));
+    if (sourceId !== 'tot_uah_ua') setTxt('tot_uah_ua', fmtUA(totals.uah));
+
+    [1, 2, 3].forEach(ms => {
+      const r = MILESTONE_META[ms].ratio;
+      const gbpMs = totals.gbp * r;
+      const uahMs = totals.uah * r;
+
+      setTxt(`m${ms}_gbp_en`, fmtEN(gbpMs));
+      setTxt(`m${ms}_uah_en`, fmtEN(uahMs));
+      setTxt(`m${ms}_gbp_ua`, fmtUA(gbpMs));
+      setTxt(`m${ms}_uah_ua`, fmtUA(uahMs));
+
+      const pct = Math.round(r * 100);
+      const btn = document.getElementById(`ms-btn-${ms}`);
+      if (btn) btn.textContent = `Етап ${ms} (${pct}% — £${fmtEN(gbpMs)})`;
+    });
+
+    updateActAmounts();
+  }
+
+  function updateActAmounts() {
+    const r = MILESTONE_META[currentMilestone].ratio;
+    const gbpMs = totals.gbp * r;
+    const usdMs = totals.usd * r;
+    const uahMs = totals.uah * r;
+
+    const sumEnEl = document.getElementById('act_sum_en');
+    const sumUaEl = document.getElementById('act_sum_ua');
+    if (sumEnEl) {
+      sumEnEl.innerHTML = `<i>£${fmtEN(gbpMs)} GBP (equivalent to $${fmtEN(usdMs)} USD / ${fmtEN(uahMs)} UAH)</i>`;
+    }
+    if (sumUaEl) {
+      sumUaEl.innerHTML = `<i>£${fmtUA(gbpMs)} GBP (еквівалент $${fmtUA(usdMs)} USD / ${fmtUA(uahMs)} грн)</i>`;
+    }
+  }
+
+  function readTotalsFromDOM() {
+    const gbp = parseNum(document.getElementById('tot_gbp_en')?.textContent);
+    const usd = parseNum(document.getElementById('tot_usd_en')?.textContent);
+    const uah = parseNum(document.getElementById('tot_uah_en')?.textContent);
+    if (!isNaN(gbp) && gbp > 0) totals.gbp = gbp;
+    if (!isNaN(usd) && usd > 0) totals.usd = usd;
+    if (!isNaN(uah) && uah > 0) totals.uah = uah;
+
+    [1, 2, 3].forEach(ms => {
+      const r = MILESTONE_META[ms].ratio;
+      const pct = Math.round(r * 100);
+      const btn = document.getElementById(`ms-btn-${ms}`);
+      if (btn) btn.textContent = `Етап ${ms} (${pct}% — £${fmtEN(totals.gbp * r)})`;
+    });
+  }
+
+  function syncPartiesToAct() {
+    const getHtml = (id) => document.getElementById(id) ? document.getElementById(id).innerHTML : '';
+    const setHtml = (id, val) => { if (document.getElementById(id)) document.getElementById(id).innerHTML = val; };
+
+    setHtml('act_agr_en', getHtml('num_en'));
+    setHtml('act_agr_ua', getHtml('num_ua'));
+    setHtml('act_c_en', getHtml('c1'));
+    setHtml('act_c_ua', getHtml('c2'));
+    setHtml('act_v_en', getHtml('v1'));
+    setHtml('act_v_ua', getHtml('v2'));
+    setHtml('act_sign_c', getHtml('d1'));
+    setHtml('act_sign_v', getHtml('vd1'));
+    setHtml('act_bank_v', getHtml('bank_v'));
+    setHtml('act_bank_v_ua', getHtml('bank_v'));
+  }
+
+  function selectMilestone(num) {
+    currentMilestone = num;
+    const d = MILESTONE_META[num];
+    document.querySelectorAll('.act-bar button[id^="ms-btn-"]').forEach(b => b.classList.remove('active-ms'));
+    document.getElementById('ms-btn-' + num).classList.add('active-ms');
+
+    setTxt('act_num_en', d.num);
+    setTxt('act_num_ua', d.num);
+    setTxt('act_date_en', d.date_en);
+    setTxt('act_date_ua', d.date_ua);
+    setTxt('act_ms_en', d.ms_en);
+    setTxt('act_ms_ua', d.ms_ua);
+    setTxt('act_desc_en', d.desc_en);
+    setTxt('act_desc_ua', d.desc_ua);
+    updateActAmounts();
+    syncPartiesToAct();
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    const cls = lang === 'both' ? '' : 'lang-' + lang;
+    area.className = cls;
+    actArea.className = cls;
+    document.querySelectorAll('.lang-group button').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + lang).classList.add('active');
+  }
+
+  function filterClauses(query) {
+    const q = query.trim().toLowerCase();
+    const rows = area.querySelectorAll('tr');
+    let visibleCount = 0;
+
+    rows.forEach((row, index) => {
+      if (index === 0) return;
+      const text = row.innerText.toLowerCase();
+      const match = !q || text.includes(q);
+      row.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    statusEl.textContent = q
+      ? `🔍 Знайдено пунктів: ${visibleCount} (очистіть поле пошуку, щоб повернути весь текст)`
+      : '✏️ Клікніть на текст чи суму для редагування (автоперерахунок 30/40/30 увімкнено)';
+  }
+
+  async function compressToBase64(str) {
+    const stream = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf = await new Response(stream).arrayBuffer();
+    let bin = '';
+    new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  async function decompressFromBase64(base64) {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  }
+
+  async function loadInitialState() {
+    const hash = window.location.hash;
+    if (hash.startsWith('#gz=')) {
+      try {
+        const decoded = await decompressFromBase64(decodeURIComponent(hash.slice(4)));
+        area.innerHTML = decoded;
+        localStorage.setItem(STORAGE_KEY, decoded);
+        enableEditing();
+        readTotalsFromDOM();
+        selectMilestone(currentMilestone);
+        statusEl.textContent = '⚖️ Завантажено версію договору за посиланням';
+        return;
+      } catch (e) {
+        console.error('Помилка читання посилання:', e);
+      }
+    }
+    if (localStorage.getItem(STORAGE_KEY)) {
+      area.innerHTML = localStorage.getItem(STORAGE_KEY);
+    }
+    enableEditing();
+    readTotalsFromDOM();
+    selectMilestone(currentMilestone);
+  }
+
+  function enableEditing() {
+    document.querySelectorAll('#contractArea td, #contractArea th, #actArea td, #actArea th')
+      .forEach(cell => cell.setAttribute('contenteditable', 'true'));
+    [...SYNC_GROUPS.flat(), ...TOTAL_IDS].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.borderBottom = '1px dotted #3b82f6';
+    });
+  }
+
+  loadInitialState();
+
+  area.addEventListener('input', () => {
+    const sel = window.getSelection();
+    if (sel.rangeCount > 0) {
+      let node = sel.anchorNode;
+      while (node && node !== area) {
+        if (node.id) {
+          if (TOTAL_IDS.includes(node.id)) {
+            recalculateAll(node.id, node.textContent);
+            break;
+          }
+          const group = SYNC_GROUPS.find(g => g.includes(node.id));
+          if (group) {
+            group.forEach(targetId => {
+              if (targetId !== node.id) {
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) targetEl.innerHTML = node.innerHTML;
+              }
+            });
+          }
+          break;
+        }
+        node = node.parentNode;
+      }
+    }
+    syncPartiesToAct();
+    localStorage.setItem(STORAGE_KEY, area.innerHTML);
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    statusEl.textContent = '✅ Збережено, синхронізовано та перераховано (' + new Date().toLocaleTimeString() + ')';
+  });
+
+  function printSection(target) {
+    document.body.classList.remove('print-contract-only', 'print-act-only');
+    document.body.classList.add(target === 'act' ? 'print-act-only' : 'print-contract-only');
+    window.print();
+    document.body.classList.remove('print-contract-only', 'print-act-only');
+  }
+
+  async function shareContractLink() {
+    const clone = getCleanClone(area, false);
+    const packed = encodeURIComponent(await compressToBase64(clone.innerHTML));
+    const shareUrl = window.location.origin + window.location.pathname + '#gz=' + packed;
+
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      statusEl.textContent = '🔗 Посилання скопійовано! Надішліть його юристу.';
+      alert('Стиснене посилання із вашою версією договору скопійовано в буфер обміну!');
+    }).catch(() => {
+      prompt('Скопіюйте це посилання для передачі юристу:', shareUrl);
+    });
+  }
+
+  function resetContract() {
+    if (confirm('Повернути початковий текст договору та базову суму £9,800?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      document.getElementById('searchInput').value = '';
+      setLang('both');
+      totals = { gbp: 9800.00, usd: 12480.00, uah: 518000.00 };
+      area.innerHTML = defaultHTML;
+      enableEditing();
+      selectMilestone(1);
+      statusEl.textContent = '↺ Шаблон відновлено';
+    }
+  }
+
+  function getCleanClone(container, applyCurrentView) {
+    const clone = container.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clone.querySelectorAll('[id]').forEach(el => el.style.borderBottom = 'none');
+
+    if (applyCurrentView) {
+      clone.querySelectorAll('tr').forEach(tr => {
+        if (tr.style.display === 'none') tr.remove();
+      });
+      if (currentLang === 'en') {
+        clone.querySelectorAll('tr').forEach(tr => {
+          if (tr.children[1]) tr.children[1].remove();
+          if (tr.children[0]) tr.children[0].style.width = '100%';
+        });
+      } else if (currentLang === 'ua') {
+        clone.querySelectorAll('tr').forEach(tr => {
+          if (tr.children[0]) tr.children[0].remove();
+          if (tr.children[0]) tr.children[0].style.width = '100%';
+        });
+      }
+    } else {
+      clone.querySelectorAll('tr').forEach(tr => tr.style.display = '');
+    }
+    return clone;
+  }
+
+  function exportToWord(target) {
+    const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://w3.org'><head><meta charset='utf-8'></head><body>";
+    const footer = "</body></html>";
+    const container = target === 'act' ? actArea : area;
+    const clone = getCleanClone(container, true);
+    const blob = new Blob(['﻿', header + clone.innerHTML + footer], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = target === 'act'
+      ? `Invoice_Act_Milestone_${currentMilestone}_${currentLang.toUpperCase()}.doc`
+      : `Milestone_Contract_${currentLang.toUpperCase()}_2026.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
